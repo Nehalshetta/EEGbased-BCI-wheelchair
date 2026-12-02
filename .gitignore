@@ -1,0 +1,11 @@
+# raw dataset (download from the BCI Competition IV page)
+*.gdf
+*.mat
+
+# environments and clutter
+.venv/
+.venv-1/
+.vscode/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
