@@ -1,0 +1,8 @@
+metric,Original terminal run,Notebook rerun
+total_trials,141.0,141.0
+movement_initiated,127.0,127.0
+movement_not_initiated,14.0,14.0
+correct_steering,666.0,666.0
+incorrect_steering,138.0,138.0
+movement_initiation_rate,0.900709219858156,0.900709219858156
+steering_accuracy,0.8283582089552238,0.8283582089552238

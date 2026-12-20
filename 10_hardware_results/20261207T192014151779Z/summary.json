@@ -1,0 +1,40 @@
+{
+  "run_id": "20261207T192014151779Z",
+  "mode": "mock_only",
+  "configuration": {
+    "steer_model": "05_CSP_left_right_model.joblib",
+    "rest_detector": "08_CSP_rest_detector.joblib",
+    "window_length_s": 2.0,
+    "decision_stride_s": 0.25,
+    "sfreq": 250.0,
+    "steer_threshold": 0.7,
+    "active_threshold": 0.8,
+    "start_hits": 2,
+    "stop_after": 3
+  },
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "mne": "1.11.0",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.3"
+  },
+  "original_trial0_command_match": true,
+  "mock_checks": {
+    "normal_cleanup_stop": true,
+    "movement_before_injected_stop": true,
+    "injected_stop_sends_X": true,
+    "no_movement_after_stop": true,
+    "cleanup_after_emergency_stop": true,
+    "invalid_command_stops": true
+  },
+  "original_reported_keyboard_stop": "passed in mock mode; latency unmeasured",
+  "original_reported_csv_logging": "file generated; contents not inspected",
+  "prior_offline_metrics": {
+    "movement_initiated": 127,
+    "trials": 141,
+    "correct_steering": 666,
+    "directional_commands": 804
+  },
+  "physical_validation": "pending wiring repair, speed and safety verification"
+}

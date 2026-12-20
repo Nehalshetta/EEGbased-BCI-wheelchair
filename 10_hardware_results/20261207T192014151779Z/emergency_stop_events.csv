@@ -1,0 +1,17 @@
+command,reason,time_s
+X,prediction,2.0
+X,prediction,2.248
+X,prediction,2.5
+X,prediction,2.752
+X,prediction,3.0
+X,prediction,3.248
+X,prediction,3.5
+X,prediction,3.752
+X,prediction,4.0
+X,prediction,4.248
+X,prediction,4.5
+X,prediction,4.752
+W,prediction,5.0
+A,prediction,5.248
+X,injected_emergency_stop,5.5
+X,cleanup,

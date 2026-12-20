@@ -1,0 +1,8 @@
+test,acceptance_criterion,status
+Wiring and motor direction,Both sides respond; W/A/D/X match intended behavior,Pending
+PWM limit,Verified firmware settings; measured acceptable low-speed response,Pending
+Physical power cutoff,Operator can cut motor power independently of Python,Pending
+Command timeout,Outputs disable after ~500 ms without fresh commands; measure coast separately,Pending
+Keyboard X while moving,"Stop request delivered, motors stop, no later movement",Pending
+Replay end and interruption,X delivered / watchdog backup; no unintended restart,Pending
+EEG-driven physical direction,Compare commands with observed left/right/forward/stop,Pending

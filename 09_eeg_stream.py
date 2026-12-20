@@ -1,112 +1,21 @@
-import os
-from pathlib import Path
+"""replay one trial, or evaluate all a01e trials without physical output."""
+import argparse,time
+from neurodrive_core import load_replay,replay_trial,ROOT
 
-os.chdir(Path(__file__).resolve().parent) 
-
-import time
-import json
-import numpy as np
-import mne
-
-import nb05_bci_utils as bu
-import nb07_bci_control as bc
-
-mne.set_log_level("ERROR")
-
-# Load configuration
-with open("08_controller_config.json") as f:
-    cfg = json.load(f)
-
-# Load Nehal's trained models
-model, _, sf = bc.load_model(cfg["steer_model"])
-detector, _, _ = bc.load_model(cfg["rest_detector"])
-
-# Load and preprocess recorded EEG
-X, y, artifacts, rest = bu.load_eval_with_rest(
-    "A01E.gdf", "A01E.mat"
-)
-
-# Exclude artifact-marked trials
-X = X[~artifacts]
-y = y[~artifacts]
-rest = rest[~artifacts]
-
-print("Models loaded successfully!")
-print("EEG shape:", X.shape)
-print("Available trials:", len(X))
-
-# Initialize controller
-controller = bc.Controller(
-    thr=cfg["steer_threshold"],
-    thr_active=cfg["active_threshold"],
-    start_hits=cfg["start_hits"],
-    stop_after=cfg["stop_after"]
-)
-
-print("Available labels:", np.unique(y))
-print("First 20 labels:", y[:20])
-
-# Replay the first clean trial
-signal = np.concatenate([rest[2], X[2]], axis=1)
-
-correct = 0
-incorrect = 0
-started = 0
-
-window = int(cfg["window_length_s"] * sf)
-stride = cfg["decision_stride_s"]
-
-for trial in range(len(X)):
-
-    controller = bc.Controller(
-        thr=cfg["steer_threshold"],
-        thr_active=cfg["active_threshold"],
-        start_hits=cfg["start_hits"],
-        stop_after=cfg["stop_after"]
-    )
-
-    signal = np.concatenate(
-        [rest[trial], X[trial]], axis=1
-    )
-
-    expected = "left" if y[trial] == 0 else "right"
-    moved = False
-    i = 0
-
-    while True:
-        start = round(i * stride * sf)
-        end = start + window
-
-        if end > signal.shape[1]:
-            break
-
-        eeg = signal[:, start:end][None, :, :]
-
-        pr = bc.p_right(model, eeg)[0]
-        pa = bc.p_right(detector, eeg)[0]
-
-        state, steer = controller.update(pr, pa)
-
-        if state == "MOVING":
-            moved = True
-
-            if steer in ["left", "right"]:
-                if steer == expected:
-                    correct += 1
-                else:
-                    incorrect += 1
-
-        i += 1
-
-    started += int(moved)
-
-print("\n===== EVALUATION RESULTS =====")
-print("Total trials:", len(X))
-print("Movement initiated:", started)
-print("Correct steering commands:", correct)
-print("Incorrect steering commands:", incorrect)
-
-print(f"Movement initiation rate: {started/len(X):.2%}")
-
-if correct + incorrect > 0:
-    print(f"Steering accuracy: {correct/(correct+incorrect):.2%}")
+def main():
+    p=argparse.ArgumentParser(); p.add_argument('--trial',type=int,default=0); p.add_argument('--all',action='store_true'); p.add_argument('--data-dir',default=ROOT); a=p.parse_args()
+    data=load_replay(a.data_dir)
+    if a.all:
+        n=started=correct=total=0
+        for i in range(len(data[4])):
+            rows=list(replay_trial(data,i)); n+=1; started+=any(r['state']=='MOVING' for r in rows)
+            for r in rows:
+                if r['command'] in ('A','D'):
+                    total+=1; correct+=r['command']==('D' if r['actual_label'] else 'A')
+        print(f'Total trials: {n}\nMovement initiated: {started}\nCorrect steering commands: {correct}\nIncorrect steering commands: {total-correct}\nMovement initiation rate: {started/n:.2%}\nSteering accuracy: {correct/total:.2%}' if total else 'No steering commands')
+    else:
+        t0=time.monotonic()
+        for r in replay_trial(data,a.trial):
+            time.sleep(max(0,t0+r['time']-time.monotonic())); print(r)
+        print('Stream ended | Command: X')
+if __name__=='__main__': main()

@@ -1,0 +1,7 @@
+mock_test,passed
+normal_cleanup_stop,True
+movement_before_injected_stop,True
+injected_stop_sends_X,True
+no_movement_after_stop,True
+cleanup_after_emergency_stop,True
+invalid_command_stops,True

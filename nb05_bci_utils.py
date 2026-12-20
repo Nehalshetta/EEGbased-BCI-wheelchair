@@ -1,8 +1,4 @@
-"""Shared helpers for the left-vs-right motor imagery notebooks (05, 06).
-
-Reuses the outputs of notebooks 01-02 (02_A01_preprocessed.npz, 01_A01_trial_summary.csv)
-and the A01E preprocessing from notebook 04, so every model sees identical data.
-"""
+"""shared helpers for the left-vs-right motor imagery notebooks (05, 06)."""
 import numpy as np
 import pandas as pd
 
@@ -12,7 +8,7 @@ TRIALS_PER_RUN = 48
 
 
 def load_train_binary(npz="02_A01_preprocessed.npz", summary="01_A01_trial_summary.csv"):
-    """Return X (n, 22, 1000), y in {0=left, 1=right}, runs (0-5), sfreq for A01T."""
+    """return x (n, 22, 1000), y in {0=left, 1=right}, runs (0-5), sfreq for."""
     data = np.load(npz)
     X, y4, sf = data["X"], data["y"], float(data["sfreq"])
 
@@ -29,16 +25,12 @@ def load_train_binary(npz="02_A01_preprocessed.npz", summary="01_A01_trial_summa
 
 
 def crop(X, sf, window):
-    """Slice the time axis to window=(t0, t1) seconds after the cue."""
+    """slice the time axis to window=(t0, t1) seconds after the cue."""
     return X[..., int(window[0] * sf):int(window[1] * sf)]
 
 
 def load_eval_binary(gdf="A01E.gdf", mat="A01E.mat"):
-    """Preprocess A01E exactly like notebook 02/04 and return left/right trials only.
-
-    Returns X_e, y_e (0=left, 1=right), is_artifact (bool per kept trial).
-    Needs A01E.gdf and A01E.mat (true labels, variable `classlabel`).
-    """
+    """preprocess a01e exactly like notebook 02/04 and return left/right."""
     import mne
     from scipy.io import loadmat
 
@@ -82,12 +74,7 @@ def load_eval_binary(gdf="A01E.gdf", mat="A01E.mat"):
 
 
 def load_eval_with_rest(gdf="A01E.gdf", mat="A01E.mat", rest_tmin=-3.0, cue_codes=("783",)):
-    """Like load_eval_binary, but also returns the pre-cue rest segment of each trial.
-
-    Returns X_e (n,22,1000) cue-locked MI epochs, y_e (0=left,1=right), is_artifact,
-    rest_e (n,22,|rest_tmin|*sfreq) covering rest_tmin .. 0 s before the cue.
-    Only trials whose MI epoch AND rest epoch are both clean are kept.
-    """
+    """like load_eval_binary, but also returns the pre-cue rest segment of."""
     import mne
     from scipy.io import loadmat
 

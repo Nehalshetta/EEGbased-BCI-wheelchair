@@ -1,10 +1,16 @@
-# raw dataset (download from the BCI Competition IV page)
+# Raw dataset: download from BCI Competition IV (see README)
 *.gdf
 *.mat
 
-# environments and clutter
+# Derived cache: regenerate with 02_EEG_Preprocessing.ipynb
+02_A01_preprocessed.npz
+
+# Local run logs
+integration_logs/
+
+# Environments and editor clutter
 .venv/
-.venv-1/
+.venv-*/
 .vscode/
 __pycache__/
 .ipynb_checkpoints/

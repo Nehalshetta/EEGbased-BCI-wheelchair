@@ -1,14 +1,5 @@
 
-"""Command layer for the wheelchair: turns left/right EEG probabilities into
-STOPPED / MOVING-forward states with left/right steering.
-
-Design (agree these with the calibration/hardware teammate):
-  * The classifier gives p_right for every 2 s EEG window (new window every 0.25 s).
-  * confidence = max(p_right, 1 - p_right). Below `thr` the window counts as "uncertain".
-  * STOPPED -> MOVING after `start_hits` consecutive confident windows.
-  * MOVING keeps going forward (latched). A confident window also steers left/right.
-  * MOVING -> STOPPED after `stop_after` consecutive uncertain windows. Stop is the safe default.
-"""
+"""command layer for the wheelchair: turns left/right eeg probabilities."""
 import numpy as np
 import pandas as pd
 
@@ -22,7 +13,7 @@ def load_model(path="05_CSP_left_right_model.joblib"):
 
 
 def p_right(model, X):
-    """Probability of 'right' for windows X (n, channels, samples)."""
+    """probability of 'right' for windows x (n, channels, samples)."""
     if hasattr(model, "predict_proba"):
         return model.predict_proba(X)[:, 1]
     z = model.decision_function(X)
@@ -30,8 +21,7 @@ def p_right(model, X):
 
 
 def stream_p_right(model, signal, sf, win=2.0, stride=0.25):
-    """Slide a 2 s window over signal (channels, samples).
-    Returns p_right per window and each window's end time in samples."""
+    """slide a 2 s window over signal (channels, samples)."""
     w, s = int(win * sf), int(stride * sf)
     starts = np.arange(0, signal.shape[1] - w + 1, s)
     X = np.stack([signal[:, a:a + w] for a in starts])
@@ -39,8 +29,7 @@ def stream_p_right(model, signal, sf, win=2.0, stride=0.25):
 
 
 class Controller:
-    """thr: steering confidence. thr_active: detector threshold (None = use the
-    steering confidence as the activity signal, which does NOT detect rest well)."""
+    """thr: steering confidence. thr_active: detector threshold (none = use."""
     def __init__(self, thr=0.7, start_hits=2, stop_after=3, thr_active=None):
         self.thr, self.start_hits, self.stop_after = thr, start_hits, stop_after
         self.thr_active = thr_active
@@ -50,8 +39,7 @@ class Controller:
         self.state, self.hits, self.misses = state, 0, 0
 
     def update(self, pr, pa=None):
-        """pr = p_right of the window, pa = p_active from the detector (optional).
-        Returns (state, steer); steer in {None, 'left', 'right'}, only while MOVING."""
+        """pr = p_right of the window, pa = p_active from the detector (optional)."""
         conf = max(pr, 1 - pr)
         steer = ("right" if pr >= 0.5 else "left") if conf >= self.thr else None
         active = (conf >= self.thr) if pa is None else (pa >= self.thr_active)
@@ -70,8 +58,7 @@ class Controller:
 
 
 def train_detector(X_mi, X_rest, sf, mi_window=(0.5, 2.5)):
-    """Active-vs-rest detector. X_mi (n,22,1000) cue-locked, X_rest (n,22,>=500) pre-cue.
-    Label 1 = motor imagery (active), 0 = rest (last 2 s before the cue)."""
+    """active-vs-rest detector. x_mi (n,22,1000) cue-locked, x_rest."""
     from mne.decoding import CSP
     from sklearn.discriminant_analysis import LinearDiscriminantAnalysis as LDA
     from sklearn.pipeline import make_pipeline
@@ -83,7 +70,7 @@ def train_detector(X_mi, X_rest, sf, mi_window=(0.5, 2.5)):
 
 
 def detector_table(det, X_mi, rest, sf, mi_window=(0.5, 2.5), thrs=(0.3, 0.5, 0.7, 0.8, 0.9)):
-    """Rest windows correctly read as rest vs MI trials correctly detected, per threshold."""
+    """rest windows correctly read as rest vs mi trials correctly detected,."""
     pa_mi = p_right(det, X_mi[..., int(mi_window[0] * sf):int(mi_window[1] * sf)])
     pa_rest = np.concatenate([stream_p_right(det, r, sf)[0] for r in rest])
     rows = [{"active threshold": t, "MI trials detected as active": f"{(pa_mi >= t).mean():.0%}",
@@ -92,7 +79,7 @@ def detector_table(det, X_mi, rest, sf, mi_window=(0.5, 2.5), thrs=(0.3, 0.5, 0.
 
 
 def threshold_table(p_mi, y_mi, p_rest, thrs=(0.5, 0.6, 0.7, 0.8, 0.9, 0.95)):
-    """p_mi: one p_right per MI trial; p_rest: p_right of rest windows (flat)."""
+    """p_mi: one p_right per mi trial; p_rest: p_right of rest windows (flat)."""
     conf_mi = np.maximum(p_mi, 1 - p_mi)
     pred = (p_mi >= 0.5).astype(int)
     conf_rest = np.maximum(p_rest, 1 - p_rest)
@@ -107,8 +94,7 @@ def threshold_table(p_mi, y_mi, p_rest, thrs=(0.5, 0.6, 0.7, 0.8, 0.9, 0.95)):
 
 
 def replay(model, X_mi, rest, y, sf, make_controller, stride=0.25, detector=None):
-    """Per trial stream = rest (-3..0 s) then MI (0..4 s). The controller starts STOPPED.
-    Returns a per-trial DataFrame and the raw traces for plotting."""
+    """per trial stream = rest (-3..0 s) then mi (0..4 s). the controller."""
     n_rest = rest.shape[2]
     rows, traces = [], []
     for i in range(len(X_mi)):
@@ -136,7 +122,7 @@ def replay(model, X_mi, rest, y, sf, make_controller, stride=0.25, detector=None
 
 
 def stop_test(model, rest, sf, make_controller, stride=0.25, detector=None):
-    """Start MOVING, then feed the rest windows: does the chair stop, and how fast?"""
+    """start moving, then feed the rest windows: does the chair stop, and."""
     stopped, lat = [], []
     for i in range(len(rest)):
         pr, ends = stream_p_right(model, rest[i], sf, stride=stride)

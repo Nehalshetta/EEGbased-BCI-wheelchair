@@ -1,0 +1,42 @@
+{
+  "dataset": "BCI Competition IV 2a \u2014 A01E",
+  "original_terminal_run": {
+    "total_trials": 141,
+    "movement_initiated": 127,
+    "movement_not_initiated": 14,
+    "correct_steering": 666,
+    "incorrect_steering": 138,
+    "movement_initiation_rate": 0.900709219858156,
+    "steering_accuracy": 0.8283582089552238
+  },
+  "notebook_rerun": {
+    "total_trials": 141,
+    "movement_initiated": 127,
+    "movement_not_initiated": 14,
+    "correct_steering": 666,
+    "incorrect_steering": 138,
+    "movement_initiation_rate": 0.900709219858156,
+    "steering_accuracy": 0.8283582089552238
+  },
+  "controller_config": {
+    "steer_model": "05_CSP_left_right_model.joblib",
+    "rest_detector": "08_CSP_rest_detector.joblib",
+    "window_length_s": 2.0,
+    "decision_stride_s": 0.25,
+    "sfreq": 250.0,
+    "steer_threshold": 0.7,
+    "active_threshold": 0.8,
+    "start_hits": 2,
+    "stop_after": 3
+  },
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "mne": "1.11.0",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.8"
+  },
+  "note": "Offline replay; not hardware validation. Initiation includes pre-cue windows."
+}

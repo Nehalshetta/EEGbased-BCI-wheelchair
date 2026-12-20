@@ -1,0 +1,9 @@
+test,status,evidence
+"Timed mock replay, trial 0",PASS (observed),W/A/X sequence; final X on close
+USB serial integration,PARTIAL,"Motor movement reported, but incorrect physical direction"
+CSV logging,PASS (reported),integration_results.csv generated; file contents not independently inspected
+Keyboard X emergency stop,"PASS (reported, mock only)",User confirmed program terminated on X
+PWM / left-side wiring,UNRESOLVED,Left wheels not responding; physical direction mismatch
+500 ms physical watchdog,NOT TESTED,Firmware feature implemented; motor-stop latency not measured
+Physical emergency cutoff,NOT VALIDATED,Switch present; independent cutoff test pending
+End-to-end physical steering,NOT VALIDATED,Pending wiring repair and controlled bench tests

@@ -1,0 +1,24 @@
+PASS 01_Dataset_Exploration.ipynb
+PASS 02_EEG_Preprocessing.ipynb
+PASS 03_CSP_SVM_Training.ipynb
+PASS 04_Baseline_Validation.ipynb
+PASS 05_Left_Right_CSP_Baseline.ipynb
+PASS 07_Forward_Stop_Control.ipynb
+PASS 08_Stop_Detector_and_Control.ipynb
+PASS 06_EEGNet_Left_Right.ipynb
+PASS 09_EEG_Stream_and_Controller_Validation.ipynb
+PASS 10_Hardware_Integration.ipynb
+PASS 11_Software_Safety_Validation.ipynb
+PASS 12_Causal_EEG_Preprocessing.ipynb
+PASS 13_Multi_Subject_Evaluation.ipynb (saved results display)
+PASS main.ipynb (default hardware-free mode)
+PASS multi_subject.py (all nine subjects)
+Total trials: 141
+Movement initiated: 127
+Correct steering commands: 666
+Incorrect steering commands: 138
+Movement initiation rate: 90.07%
+Steering accuracy: 82.84%
+PASS mock integration from different working directory
+PASS mock and fake serial contracts
+PASS prepare_data.py (36 files)

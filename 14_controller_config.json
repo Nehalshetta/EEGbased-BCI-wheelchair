@@ -1,0 +1,13 @@
+{
+  "steer_model": "05_CSP_left_right_model.joblib",
+  "rest_detector": "08_CSP_rest_detector.joblib",
+  "window_length_s": 2.0,
+  "decision_stride_s": 0.25,
+  "sfreq": 250.0,
+  "steer_threshold": 0.7,
+  "active_threshold": 0.8,
+  "start_hits": 2,
+  "stop_after": 3,
+  "steer_logit_offset": -0.2,
+  "steer_logit_offset_note": "p_right' = sigmoid(logit(p_right) + offset); chosen on A01T leave-one-run-out only"
+}
